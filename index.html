@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Robert's Tasks Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0d0f1a;--sb:#0b0d17;--card:#131625;--card2:#181b2e;--border:rgba(255,255,255,.07);--border2:rgba(255,255,255,.12);--text:#e8eaf0;--muted:#5a5e78;--muted2:#7c8099;--amber:#f5a623;--ad:rgba(245,166,35,.12);--ab:rgba(245,166,35,.3);--em:#34d399;--ed:rgba(52,211,153,.1);--eb:rgba(52,211,153,.3);--bl:#60a5fa;--bld:rgba(96,165,250,.1);--blb:rgba(96,165,250,.3);--pu:#a78bfa;--red:#f87171;--fd:'Space Grotesk',sans-serif;--fm:'JetBrains Mono',monospace;--sw:220px}
+html{font-family:var(--fd);background:var(--bg);color:var(--text);height:100%}body{height:100%;overflow:hidden}
+#app{display:flex;height:100vh}
+#sidebar{width:var(--sw);min-width:var(--sw);background:var(--sb);border-right:1px solid var(--border);display:flex;flex-direction:column;height:100vh;overflow:hidden}
+#main{flex:1;display:flex;flex-direction:column;min-width:0;height:100vh;overflow:hidden}
+#tb{height:52px;min-height:52px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;padding:0 20px;background:rgba(13,15,26,.95);backdrop-filter:blur(12px)}
+#content{flex:1;overflow-y:auto;padding:20px}
+.brand{padding:13px 13px 10px;border-bottom:1px solid var(--border)}
+.lrow{display:flex;align-items:center;gap:9px;margin-bottom:4px}
+.logo{width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px;background:var(--ad);border:1px solid var(--ab)}
+.stitle{font-size:13px;font-weight:700;letter-spacing:.02em;color:var(--amber)}
+.ssub{font-size:10px;color:var(--muted)}
+.snav{padding:8px 8px 0}
+.nb{display:flex;align-items:center;gap:7px;padding:7px 10px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;border:1px solid transparent;width:100%;text-align:left;background:none;color:var(--muted2);margin-bottom:3px;font-family:var(--fd)}
+.nb:hover{background:rgba(255,255,255,.04);color:var(--text)}
+.nb.am{background:var(--ad);border-color:var(--ab);color:var(--amber)}
+.nb .bdg{margin-left:auto;font-size:9px;padding:1px 5px;border-radius:3px;background:rgba(255,255,255,.06);color:var(--muted);font-family:var(--fm)}
+.sstats{padding:10px 8px;border-top:1px solid var(--border)}
+.stl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);padding:0 4px;margin-bottom:7px}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.scard{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:7px;text-align:center}
+.sval{font-size:17px;font-weight:700;color:var(--amber)}
+.slbl{font-size:9px;color:var(--muted);margin-top:1px}
+.sscroll{flex:1;overflow-y:auto;padding:8px}
+.fc{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:5px;font-size:11px;font-weight:500;cursor:pointer;transition:all .15s;border:1px solid transparent;width:100%;text-align:left;background:none;color:var(--muted2);margin-bottom:3px;font-family:var(--fd)}
+.fc:hover{background:rgba(255,255,255,.04);color:var(--text)}
+.fc.am{background:var(--ad);border-color:var(--ab);color:var(--amber)}
+.fc.ae{background:var(--ed);border-color:var(--eb);color:var(--em)}
+.fc.abl{background:var(--bld);border-color:var(--blb);color:var(--bl)}
+.fc .cc{margin-left:auto;font-size:9px;padding:1px 5px;border-radius:3px;background:rgba(255,255,255,.06);color:var(--muted);font-family:var(--fm)}
+.sfoot{padding:9px 13px;border-top:1px solid var(--border);font-size:9px;color:var(--muted);line-height:1.5}
+.sw{position:relative;flex:1;max-width:480px}
+.sw svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);opacity:.4;pointer-events:none}
+#search{width:100%;height:34px;background:var(--card);border:1px solid var(--border2);border-radius:6px;padding:0 32px;font-size:12px;color:var(--text);font-family:var(--fd);outline:none;transition:border-color .15s}
+#search:focus{border-color:var(--ab)}#search::placeholder{color:var(--muted)}
+.ssel{height:34px;background:var(--card);border:1px solid var(--border);border-radius:6px;padding:0 10px;font-size:11px;color:var(--text);font-family:var(--fd);outline:none;cursor:pointer}
+.vtog{display:flex;gap:2px;background:var(--card);border:1px solid var(--border);border-radius:6px;padding:3px}
+.vbtn{width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:4px;cursor:pointer;border:none;background:none;color:var(--muted);transition:all .15s}
+.vbtn.on{background:var(--ad);color:var(--amber)}
+.rc{font-size:11px;color:var(--muted);font-family:var(--fm);white-space:nowrap}
+#sbar{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.sc{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px 16px}
+.sc.hlm{border-color:var(--ab);background:var(--ad)}
+.sl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:4px}
+.sv{font-size:26px;font-weight:700;color:var(--text);letter-spacing:-.02em}
+.sc.hlm .sv{color:var(--amber)}
+.ss{font-size:10px;color:var(--muted);margin-top:2px}
+#cw{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px 16px;margin-bottom:16px}
+.cwt{font-size:11px;font-weight:700;margin-bottom:10px}
+.cwt span{color:var(--muted);font-weight:400;margin-left:6px}
+#cb{display:flex;align-items:flex-end;gap:6px;height:60px}
+.cbc{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1}
+.cbar{width:100%;background:rgba(255,255,255,.08);border-radius:3px 3px 0 0;min-height:3px;cursor:pointer}
+.cbar:hover,.cbar.cur{background:var(--amber)!important}
+.clbl{font-size:8px;color:var(--muted);font-family:var(--fm);white-space:nowrap}
+#fp{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 8px 3px 10px;border-radius:20px;font-size:11px;background:var(--ad);border:1px solid var(--ab);color:var(--amber)}
+.px{cursor:pointer;opacity:.6;background:none;border:none;color:inherit;font-size:12px;padding:0 2px}
+#tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+#tg.lv{display:block}
+.tc{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px;cursor:pointer;transition:border-color .15s,background .15s;position:relative}
+.tc:hover{border-color:var(--ab);background:var(--card2)}
+.ss2{position:absolute;top:0;left:0;bottom:0;width:3px;border-radius:8px 0 0 8px;background:var(--amber)}
+.tbadges{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}
+.b{display:inline-flex;align-items:center;gap:3px;padding:2px 6px;border-radius:3px;font-size:9px;font-weight:600;border:1px solid transparent}
+.bs{background:var(--ed);border-color:var(--eb);color:var(--em)}
+.br{background:var(--bld);border-color:var(--blb);color:var(--bl)}
+.bw{background:var(--ad);border-color:var(--ab);color:var(--amber)}
+.bp{background:rgba(167,139,250,.1);border-color:rgba(167,139,250,.3);color:var(--pu)}
+.bhv{background:var(--ad);border-color:var(--ab);color:var(--amber)}
+.dot{width:5px;height:5px;border-radius:50%;display:inline-block}
+.ds{background:var(--em)}.dr{background:var(--bl);animation:pulse 1.5s infinite}.dw{background:var(--amber);animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.ttitle{font-size:13px;font-weight:600;line-height:1.35;color:var(--text);margin-bottom:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;transition:color .15s;padding-left:6px}
+.tc:hover .ttitle{color:var(--amber)}
+.tmeta{display:flex;align-items:center;gap:10px;font-size:10px;color:var(--muted);font-family:var(--fm);flex-wrap:wrap;padding-left:6px}
+.lrow2{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin-bottom:6px;cursor:pointer;transition:border-color .15s}
+.lrow2:hover{border-color:var(--ab)}
+.lrow2 .ttitle{margin:0;flex:1;-webkit-line-clamp:1}
+#lmw{display:flex;justify-content:center;padding:18px 0}
+#lmb{background:var(--card);border:1px solid var(--border2);color:var(--muted2);font-size:12px;font-weight:600;font-family:var(--fd);border-radius:6px;padding:9px 22px;cursor:pointer;transition:all .15s}
+#lmb:hover{border-color:var(--ab);color:var(--amber)}
+#empty{padding:60px 20px;text-align:center;color:var(--muted);font-size:13px;display:none}
+#panel{position:fixed;top:0;right:-420px;width:420px;height:100vh;background:var(--sb);border-left:1px solid var(--border2);z-index:50;transition:right .25s ease;display:flex;flex-direction:column;box-shadow:-20px 0 60px rgba(0,0,0,.5)}
+#panel.open{right:0}
+.ph{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--border)}
+.pht{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+.pclose{background:none;border:none;color:var(--muted);font-size:16px;cursor:pointer;padding:4px}
+.pclose:hover{color:var(--text)}
+.pbody{flex:1;overflow-y:auto;padding:18px}
+.ptitle{font-size:16px;font-weight:700;line-height:1.4;margin-bottom:14px}
+.prow{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:12px}
+.prl{color:var(--muted)}
+.prv{font-family:var(--fm);text-align:right}
+.pbtns{padding:14px 18px;border-top:1px solid var(--border);display:flex;gap:8px}
+.pbtn{flex:1;padding:10px 0;border-radius:6px;font-size:12px;font-weight:600;font-family:var(--fd);cursor:pointer;text-align:center;text-decoration:none;transition:all .15s}
+.pbtn.pri{background:var(--ad);border:1px solid var(--ab);color:var(--amber)}
+.pbtn.pri:hover{background:rgba(245,166,35,.2)}
+.pbtn.sec{background:var(--card);border:1px solid var(--border2);color:var(--muted2)}
+.pbtn.sec:hover{color:var(--text)}
+#repos-page{display:none}
+.rph{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px}
+.rpt{font-size:15px;font-weight:700}
+.rpt span{font-size:11px;color:var(--muted);font-weight:400;margin-left:8px;font-family:var(--fm)}
+.rtools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#rsch{height:32px;background:var(--card);border:1px solid var(--border2);border-radius:6px;padding:0 12px;font-size:12px;color:var(--text);font-family:var(--fd);outline:none;width:220px}
+#rsch:focus{border-color:var(--ab)}
+.rfb{background:var(--card);border:1px solid var(--border);color:var(--muted2);font-size:11px;font-weight:600;font-family:var(--fd);border-radius:6px;padding:7px 12px;cursor:pointer;transition:all .15s}
+.rfb.on{background:var(--ad);border-color:var(--ab);color:var(--amber)}
+#repos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.repo-card{display:block;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px;text-decoration:none;color:inherit;transition:border-color .15s,background .15s}
+.repo-card:hover{border-color:var(--ab);background:var(--card2)}
+.rname{font-size:13px;font-weight:700;color:var(--bl);margin-bottom:6px;display:flex;align-items:center;flex-wrap:wrap}
+.rdesc{font-size:11px;color:var(--muted2);line-height:1.5;margin-bottom:10px;min-height:32px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rmeta{display:flex;align-items:center;gap:12px;font-size:10px;color:var(--muted);font-family:var(--fm);flex-wrap:wrap}
+.ldot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:4px;vertical-align:-1px}
+#apps-page{display:none}
+.acat{margin-bottom:22px}
+.acat-t{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.acat-t .cc2{font-size:9px;padding:1px 6px;border-radius:3px;background:rgba(255,255,255,.06);color:var(--muted);font-family:var(--fm)}
+.apps-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.app-card{display:block;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px;text-decoration:none;color:inherit;transition:border-color .15s,background .15s}
+.app-card:hover{border-color:var(--ab);background:var(--card2)}
+.aname{font-size:13px;font-weight:700;color:var(--text);margin-bottom:6px}
+.app-card:hover .aname{color:var(--amber)}
+.adesc{font-size:11px;color:var(--muted2);line-height:1.5;margin-bottom:10px}
+.aurl{font-size:10px;color:var(--bl);font-family:var(--fm);word-break:break-all}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:4px}
+::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.2)}
+@media(max-width:900px){#sbar{grid-template-columns:repeat(2,1fr)}#sidebar{display:none}#panel{width:100vw;right:-100vw}}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="sidebar">
+    <div class="brand">
+      <div class="lrow">
+        <div class="logo">⚡</div>
+        <div>
+          <div class="stitle">TASKS DASHBOARD</div>
+          <div class="ssub">Robert · B68 Designs</div>
+        </div>
+      </div>
+    </div>
+    <nav class="snav">
+      <button class="nb am" id="navt" onclick="showTasks()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+        All Tasks <span class="bdg" id="nav-task-count">0</span>
+      </button>
+      <button class="nb" id="navr" onclick="showRepos()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 00-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0020 4.77 5.07 5.07 0 0019.91 1S18.73.65 16 2.48a13.38 13.38 0 00-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 005 4.77a5.44 5.44 0 00-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 009 18.13V22"/></svg>
+        GitHub Repos <span class="bdg" id="repo-count">—</span>
+      </button>
+      <button class="nb" id="nava" onclick="showApps()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        Apps &amp; Portals <span class="bdg" id="apps-count">0</span>
+      </button>
+    </nav>
+    <div class="sstats">
+      <div class="stl">Overview</div>
+      <div class="sgrid">
+        <div class="scard"><div class="sval" id="ov-total">0</div><div class="slbl">Total</div></div>
+        <div class="scard"><div class="sval" id="ov-credits">0</div><div class="slbl">Credits</div></div>
+        <div class="scard"><div class="sval" id="ov-done">0</div><div class="slbl">Done</div></div>
+        <div class="scard"><div class="sval" id="ov-proj">0</div><div class="slbl">Projects</div></div>
+      </div>
+    </div>
+    <div class="sscroll">
+      <div class="stl">Status</div>
+      <button class="fc" id="fc-stopped" onclick="toggleF('status','stopped')"><span class="dot ds"></span>Completed<span class="cc" id="cc-stopped">0</span></button>
+      <button class="fc" id="fc-waiting" onclick="toggleF('status','waiting')"><span class="dot dw"></span>Waiting<span class="cc" id="cc-waiting">0</span></button>
+      <button class="fc" id="fc-running" onclick="toggleF('status','running')"><span class="dot dr"></span>Running<span class="cc" id="cc-running">0</span></button>
+      <div class="stl" style="margin-top:12px">Type</div>
+      <button class="fc" id="fc-standard" onclick="toggleF('type','standard')">Standard<span class="cc" id="cc-standard">0</span></button>
+      <button class="fc" id="fc-project" onclick="toggleF('type','project')">Project<span class="cc" id="cc-project">0</span></button>
+      <button class="fc" id="fc-agent_subtask" onclick="toggleF('type','agent_subtask')">Subtask<span class="cc" id="cc-agent_subtask">0</span></button>
+      <div class="stl" style="margin-top:12px">Agent</div>
+      <button class="fc" id="fc-m16" onclick="toggleF('agent','manus-1.6')">Manus 1.6<span class="cc" id="cc-m16">0</span></button>
+      <button class="fc" id="fc-m16l" onclick="toggleF('agent','manus-1.6-lite')">1.6 Lite<span class="cc" id="cc-m16l">0</span></button>
+      <button class="fc" id="fc-m16m" onclick="toggleF('agent','manus-1.6-max')">1.6 Max<span class="cc" id="cc-m16m">0</span></button>
+    </div>
+    <div class="sfoot" id="sfoot">Built · Robert · B68 Designs</div>
+  </aside>
+  <main id="main">
+    <div id="tb">
+      <div class="sw">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input id="search" type="text" placeholder="Search tasks… (⌘K)" oninput="onSearch(this.value)">
+      </div>
+      <select class="ssel" id="ssel" onchange="onSort(this.value)">
+        <option value="newest">Newest First</option>
+        <option value="oldest">Oldest First</option>
+        <option value="credits">Most Credits</option>
+      </select>
+      <div class="vtog">
+        <button class="vbtn on" id="vbg" onclick="setView('grid')" title="Grid"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></button>
+        <button class="vbtn" id="vbl" onclick="setView('list')" title="List"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg></button>
+      </div>
+      <div class="rc" id="rc">0 / 0</div>
+    </div>
+    <div id="content">
+      <div id="sbar">
+        <div class="sc hlm"><div class="sl">Total Tasks</div><div class="sv" id="st-total">0</div><div class="ss">All time</div></div>
+        <div class="sc"><div class="sl">Credits Used</div><div class="sv" id="st-credits">0</div><div class="ss">Across all tasks</div></div>
+        <div class="sc"><div class="sl">Completed</div><div class="sv" id="st-done">0</div><div class="ss" id="st-done-sub">—</div></div>
+        <div class="sc"><div class="sl">Awaiting</div><div class="sv" id="st-wait">0</div><div class="ss" id="st-wait-sub">—</div></div>
+      </div>
+      <div id="cw">
+        <div class="cwt">Task Activity <span id="cw-range">Last months</span></div>
+        <div id="cb"></div>
+      </div>
+      <div id="fp"></div>
+      <div id="tg"></div>
+      <div id="empty">No tasks match your filters</div>
+      <div id="lmw" style="display:none"><button id="lmb" onclick="loadMore()">Load more</button></div>
+      <div id="repos-page">
+        <div class="rph">
+          <div class="rpt">GitHub Repositories <span id="repo-total">loading…</span></div>
+          <div class="rtools">
+            <input id="rsch" type="text" placeholder="Search repos…" oninput="renderRepos()">
+            <button class="rfb on" id="rfb-all" onclick="setRF('all')">All</button>
+            <button class="rfb" id="rfb-sources" onclick="setRF('sources')">Sources</button>
+            <button class="rfb" id="rfb-forked" onclick="setRF('forked')">Forks</button>
+          </div>
+        </div>
+        <div id="repos-grid"><div style="padding:40px;color:var(--muted);font-size:13px">Loading repositories…</div></div>
+      </div>
+      <div id="apps-page"></div>
+    </div>
+  </main>
+</div>
+<div id="panel">
+  <div class="ph"><div class="pht">Task Details</div><button class="pclose" onclick="closePanel()">✕</button></div>
+  <div class="pbody" id="pbody"></div>
+  <div class="pbtns" id="pbtns"></div>
+</div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
